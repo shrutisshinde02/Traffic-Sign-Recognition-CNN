@@ -95,6 +95,8 @@ This project uses a Convolutional Neural Network (CNN) trained on the GTSRB data
 
 ✅ Top 3 predictions
 
+✅ Probability chart
+
 ### Dataset
 
 German Traffic Sign Recognition Benchmark (GTSRB)
@@ -125,6 +127,9 @@ if uploaded_file is not None:
 
     col1, col2 = st.columns([1, 1])
 
+    # ----------------------------
+    # Left Column - Image
+    # ----------------------------
     with col1:
 
         st.subheader("Uploaded Image")
@@ -136,7 +141,7 @@ if uploaded_file is not None:
         )
 
     # ----------------------------
-    # Prediction
+    # Image Preprocessing
     # ----------------------------
     img = np.array(image)
 
@@ -148,12 +153,18 @@ if uploaded_file is not None:
 
     img = np.expand_dims(img, axis=0)
 
+    # ----------------------------
+    # Prediction
+    # ----------------------------
     prediction = model.predict(img)
 
     class_index = np.argmax(prediction)
 
     confidence = float(np.max(prediction) * 100)
 
+    # ----------------------------
+    # Right Column - Result
+    # ----------------------------
     with col2:
 
         st.subheader("Prediction Result")
@@ -178,29 +189,30 @@ if uploaded_file is not None:
     top3 = np.argsort(prediction[0])[-3:][::-1]
 
     for idx in top3:
-
         st.write(
             f"**{classes[idx]}** : {prediction[0][idx] * 100:.2f}%"
         )
 
-# ----------------------------
-# Probability Chart
-# ----------------------------
+    # ----------------------------
+    # Probability Chart
+    # ----------------------------
+    st.subheader("📊 Prediction Probability Chart")
 
-st.subheader("📊 Prediction Probability Chart")
+    labels = []
+    scores = []
 
-labels = []
-scores = []
+    for idx in top3:
+        labels.append(classes[idx])
+        scores.append(prediction[0][idx] * 100)
 
-for idx in top3:
-    labels.append(classes[idx])
-    scores.append(prediction[0][idx] * 100)
+    fig, ax = plt.subplots(figsize=(8, 4))
 
-fig, ax = plt.subplots(figsize=(8, 4))
+    ax.barh(
+        labels[::-1],
+        scores[::-1]
+    )
 
-ax.barh(labels, scores)
+    ax.set_xlabel("Probability (%)")
+    ax.set_title("Top 3 Predictions")
 
-ax.set_xlabel("Probability (%)")
-ax.set_title("Top 3 Predictions")
-
-st.pyplot(fig)        
+    st.pyplot(fig)
